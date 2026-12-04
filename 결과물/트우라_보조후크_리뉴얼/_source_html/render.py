@@ -10,7 +10,7 @@ m = importlib.import_module(mod)
 os.makedirs(outdir, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
-    pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1)
+    pg = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2)
     for name, body in m.P.items():
         if only and name not in only: continue
         hh = getattr(m, 'H', {}).get(name, h)
@@ -19,7 +19,10 @@ with sync_playwright() as p:
         fn = f'/tmp/tw/html/{name}.html'
         os.makedirs('/tmp/tw/html', exist_ok=True)
         open(fn, 'w').write(html)
-        pg.goto('file://' + fn); pg.wait_for_timeout(300)
-        pg.screenshot(path=f'{outdir}/{name}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': hh})
+        pg.goto('file://' + fn); pg.wait_for_timeout(500)
+        tmp=f'/tmp/tw/_big_{name}.png'
+        pg.screenshot(path=tmp, clip={'x': 0, 'y': 0, 'width': w, 'height': hh})
+        from PIL import Image
+        Image.open(tmp).convert('RGB').resize((w, hh), Image.LANCZOS).save(f'{outdir}/{name}.png', optimize=True)
         print('ok', name)
     b.close()
